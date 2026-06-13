@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="領収書からExcel">
+  <rect width="512" height="512" rx="112" fill="#2563eb"/>
+  <!-- 領収書 -->
+  <rect x="138" y="96" width="180" height="290" rx="16" fill="#ffffff"/>
+  <rect x="168" y="140" width="120" height="16" rx="8" fill="#c7d0dc"/>
+  <rect x="168" y="180" width="120" height="16" rx="8" fill="#c7d0dc"/>
+  <rect x="168" y="220" width="74" height="16" rx="8" fill="#c7d0dc"/>
+  <rect x="168" y="268" width="120" height="20" rx="10" fill="#1e3a8a"/>
+  <!-- Excelバッジ -->
+  <rect x="284" y="286" width="150" height="150" rx="36" fill="#16a34a"/>
+  <text x="359" y="398" font-family="Arial, Helvetica, sans-serif" font-size="108" font-weight="700" fill="#ffffff" text-anchor="middle">X</text>
+</svg>

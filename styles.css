@@ -27,12 +27,17 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+.wrap {
+  max-width: 1040px; margin: 0 auto;
+  /* 横向き時のノッチを避ける（セーフエリア） */
+  padding: 0 max(20px, env(safe-area-inset-left)) 0 max(20px, env(safe-area-inset-right));
+}
 
 .site-header {
   background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
   color: #fff;
-  padding: 32px 0 28px;
+  /* ステータスバー(black-translucent)の下に潜らないよう上部にセーフエリア分を加算 */
+  padding: calc(32px + env(safe-area-inset-top)) 0 28px;
 }
 .site-header h1 { margin: 0 0 8px; font-size: 1.6rem; }
 .tagline { margin: 0; opacity: .92; font-size: .95rem; }
@@ -130,7 +135,7 @@ tfoot td { font-weight: 700; background: #f8fafc; }
 
 /* トースト通知 */
 .toast {
-  position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 24px);
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translate(-50%, 24px);
   max-width: 90vw; background: #1c2430; color: #fff;
   padding: 12px 18px; border-radius: 10px; font-size: .9rem; line-height: 1.5;
   box-shadow: var(--shadow); opacity: 0; pointer-events: none;
@@ -150,3 +155,12 @@ tfoot td { font-weight: 700; background: #f8fafc; }
   .site-header h1 { font-size: 1.3rem; }
   .capture-buttons .btn { flex: 1; }
 }
+
+/* タッチ端末(iOS等): フォーカス時の自動ズームを防ぐため入力系は16px以上にする */
+@media (pointer: coarse) {
+  td[contenteditable], .cat-select, .rate-select { font-size: 16px; }
+  .btn { padding: 13px 18px; } /* タップしやすく */
+}
+
+/* ホームバー分の余白 */
+.site-footer { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }

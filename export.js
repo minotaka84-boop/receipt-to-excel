@@ -49,7 +49,34 @@
     XLSX.utils.book_append_sheet(wb, ws, '領収書一覧');
 
     const name = filename || `領収書_${stamp()}.xlsx`;
-    XLSX.writeFile(wb, name);
+    const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    const blob = new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    saveBlob(blob, name);
+  }
+
+  /* ファイル保存。
+   * iOS/iPadOS Safari は <a download> が不安定なため、ファイル共有(Web Share)が使える場合は
+   * 共有シート（「ファイルに保存」/各アプリ）を優先し、使えなければアンカーDLにフォールバックする。 */
+  async function saveBlob(blob, name) {
+    const file = new File([blob], name, { type: blob.type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: name });
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return; // ユーザーがキャンセル
+        // それ以外は下のダウンロードにフォールバック
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
 
   function formatColumnAsCurrency(ws, colIdx, dataLen) {
