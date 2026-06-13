@@ -95,6 +95,13 @@ receipt-to-excel/
 └── README.md
 ```
 
+## 規約・プライバシー
+
+- 利用規約・免責事項・プライバシーポリシー・動作環境: [terms.html](terms.html)（アプリのフッターからも開けます）
+- 本ツールは入力補助・参考用です。勘定科目・税額は自動推定のため、最終的な申告内容は税理士・税務署にご確認ください。
+- 領収書データは外部送信されません（ブラウザ内処理のみ）。
+
 ## ライセンス
 
-MIT
+- 本アプリの自作コード（HTML / CSS / JavaScript）: **MIT License**（[LICENSE](LICENSE)）
+- `vendor/` 配下に同梱するサードパーティ製ソフトウェア（Tesseract.js / tesseract.js-core / Tesseract 学習データ / SheetJS）: いずれも **Apache License 2.0**。全文と著作権表示は [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) を参照してください。

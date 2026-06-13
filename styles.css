@@ -166,3 +166,17 @@ tfoot td { font-weight: 700; background: #f8fafc; }
 
 /* ホームバー分の余白 */
 .site-footer { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+
+/* フッターのリンク・注意書き */
+.footer-links { margin: 8px 0 0; }
+.footer-links a { color: var(--primary); margin: 0 2px; }
+.disclaimer-note { margin: 10px auto 0; max-width: 640px; font-size: .8rem; color: var(--muted); line-height: 1.6; }
+
+/* 規約ページ (terms.html) */
+.legal { line-height: 1.8; }
+.legal h2 { font-size: 1.1rem; margin: 0 0 12px; }
+.legal ol, .legal ul { margin: 0; padding-left: 1.3em; }
+.legal li { margin-bottom: 10px; }
+.legal a { color: var(--primary); }
+.legal-back { margin: 4px 0 16px; }
+.legal-back a { color: var(--primary); text-decoration: none; font-weight: 600; }

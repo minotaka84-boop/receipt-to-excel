@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <title>利用規約・免責事項・プライバシーポリシー | 領収書スキャナ → Excel</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <h1>利用規約・免責事項・プライバシーポリシー</h1>
+      <p class="tagline">領収書スキャナ → Excel</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="legal-back"><a href="index.html">← アプリに戻る</a></p>
+
+    <section class="card legal">
+      <h2>1. 利用規約</h2>
+      <ol>
+        <li>本サービス「領収書スキャナ → Excel」（以下「本サービス」）は、領収書の画像・動画から文字を読み取り、確定申告・税理士提出向けの項目に整理してExcel出力することを補助する、無償のWebツールです。</li>
+        <li>本サービスは現状有姿（as is）で提供されます。提供者は、機能・精度・可用性について保証せず、予告なく内容の変更・中断・終了を行うことがあります。</li>
+        <li>利用者は、自己の責任において本サービスを利用するものとします。</li>
+        <li>本サービスを違法な目的、または第三者の権利を侵害する目的で利用することを禁止します。</li>
+      </ol>
+    </section>
+
+    <section class="card legal">
+      <h2>2. 免責事項</h2>
+      <ol>
+        <li>本サービスは入力作業の<strong>補助・参考</strong>を目的とするものであり、税務・会計・法務に関する助言を提供するものではありません。</li>
+        <li>OCR（文字認識）の読み取り結果、勘定科目の自動振り分け、金額・消費税・税率の判定は<strong>自動推定であり、正確性を保証しません</strong>。誤読・誤分類・計算誤差が生じ得ます。</li>
+        <li>出力されたExcelの内容、およびそれに基づく仕訳・記帳・確定申告等の最終的な判断と責任は、すべて利用者に帰属します。提出前に内容を必ずご確認のうえ、必要に応じて<strong>税理士・税務署等の専門家・窓口にご確認ください</strong>。</li>
+        <li>提供者は、本サービスの利用または利用不能により利用者または第三者に生じたいかなる損害についても、一切の責任を負いません。</li>
+      </ol>
+    </section>
+
+    <section class="card legal" id="privacy">
+      <h2>3. プライバシーポリシー</h2>
+      <ol>
+        <li><strong>領収書の画像・動画・読み取り結果は、すべて利用者のブラウザ内（端末内）で処理されます。</strong>これらのデータが提供者やその他のサーバーへ送信・収集・保存されることはありません。</li>
+        <li>入力・編集した内容は、利用者の端末のブラウザ保存領域（localStorage）にのみ保存されます。共用の端末をお使いの場合は、利用後にアプリ内の「データを初期化」から消去してください。</li>
+        <li>本サービスは、アクセス解析ツール・Cookie・広告・第三者トラッキングを使用しません。</li>
+        <li>本サービスはGitHub Pages上で配信されています。配信基盤の提供者（GitHub社）が、アクセスに伴う通信情報（IPアドレス等）を自社のポリシーに基づき記録する場合があります。これは提供者の管理外です。</li>
+      </ol>
+    </section>
+
+    <section class="card legal">
+      <h2>4. 動作環境</h2>
+      <ol>
+        <li>最新版の Google Chrome / Safari / Microsoft Edge / Firefox を推奨します。</li>
+        <li>OCRはブラウザ内でWebAssemblyを用いて動作します。Safari 16.4 未満など一部の古いブラウザでは、セキュリティ設定の都合でOCRが動作しない場合があります。その場合はブラウザを更新してください。</li>
+        <li>初回の読み取り時のみ、同梱のOCRエンジンと日本語データ（合計 約20MB強）の読み込みに数秒〜十数秒かかります。これらは同梱ファイルからの読み込みであり、外部送信ではありません。一度読み込めば端末にキャッシュされます。</li>
+        <li>iPhone / iPad（Safari）にも対応しています。共有シートからExcelを「ファイルに保存」でき、ホーム画面に追加してアプリのように利用できます。</li>
+      </ol>
+    </section>
+
+    <section class="card legal" id="licenses">
+      <h2>5. オープンソースライセンス</h2>
+      <p>本アプリの自作コード（HTML / CSS / JavaScript）は MIT ライセンスで提供されます。本アプリは、以下のオープンソースソフトウェアを同梱しています。各ソフトウェアの著作権は各権利者に帰属し、それぞれのライセンスに従って利用・再配布されます。</p>
+      <ul>
+        <li><strong>Tesseract.js</strong>（OCRエンジン, v5.1.1） — Apache License 2.0 — <span class="muted">© Tesseract.js contributors</span></li>
+        <li><strong>tesseract.js-core / Tesseract OCR engine</strong>（v5.1.1, WebAssembly） — Apache License 2.0 — <span class="muted">© Google Inc. ほか contributors</span></li>
+        <li><strong>Tesseract 日本語学習データ（jpn.traineddata）</strong> — Apache License 2.0 — <span class="muted">© Google ほか contributors</span></li>
+        <li><strong>SheetJS (xlsx) Community Edition</strong>（v0.18.5, Excel生成） — Apache License 2.0 — <span class="muted">© 2012-present SheetJS LLC</span></li>
+      </ul>
+      <p>各ライセンスの全文および著作権表示は <a href="THIRD-PARTY-NOTICES.md">THIRD-PARTY-NOTICES.md</a> に記載しています。</p>
+    </section>
+
+    <section class="card legal">
+      <p class="muted">本ページは一般的な内容であり、法的助言ではありません。事業としての提供や有償化を行う場合は、弁護士・税理士等の専門家にご相談ください。</p>
+      <p class="muted">最終更新日: 2026年6月14日</p>
+    </section>
+
+    <p class="legal-back"><a href="index.html">← アプリに戻る</a></p>
+  </main>
+
+  <footer class="site-footer wrap">
+    <p>すべての処理はブラウザ内で実行されます。</p>
+  </footer>
+</body>
+</html>
