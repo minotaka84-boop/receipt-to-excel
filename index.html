@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- セキュリティ: 外部への接続を自分のオリジンのみに制限。領収書データの外部送信・第三者スクリプトの読み込みを防ぐ。 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <title>領収書スキャナ → Excel | 確定申告・税理士提出用</title>
+  <meta name="description" content="領収書を写真・動画で撮るだけで、確定申告・税理士提出に必要な項目に自動で振り分けてExcel出力。すべてブラウザ内で処理され、データは外部に送信されません。" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <h1>📷 領収書スキャナ → Excel</h1>
+      <p class="tagline">領収書を撮るだけで、確定申告・税理士提出用の項目に自動振り分け。<br />
+        OCRエンジンも日本語データもアプリ内に同梱。処理はすべてブラウザ内で完結し、実行時に外部サーバーへ一切接続しません。</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- 1. 取り込み -->
+    <section class="card" id="capture-card">
+      <h2><span class="step">1</span> 領収書を取り込む</h2>
+      <div class="capture-buttons">
+        <label class="btn btn-primary">
+          📸 写真を撮る / 選ぶ
+          <input type="file" id="image-input" accept="image/*" capture="environment" hidden multiple />
+        </label>
+        <label class="btn">
+          🎞 動画から取り込む
+          <input type="file" id="video-input" accept="video/*" hidden />
+        </label>
+      </div>
+      <p class="hint">複数枚の写真をまとめて選べます。動画はコマを選んで読み取れます。</p>
+
+      <!-- 動画フレーム選択 -->
+      <div id="video-area" class="video-area" hidden>
+        <video id="video-player" controls playsinline></video>
+        <div class="video-controls">
+          <button class="btn btn-primary" id="capture-frame-btn">このコマを読み取る</button>
+          <button class="btn btn-ghost" id="close-video-btn">閉じる</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 処理中 -->
+    <section class="card" id="progress-card" hidden>
+      <h2><span class="step">2</span> 読み取り中…</h2>
+      <div class="progress-list" id="progress-list"></div>
+    </section>
+
+    <!-- 3. 結果テーブル -->
+    <section class="card" id="result-card" hidden>
+      <div class="result-head">
+        <h2><span class="step">3</span> 内容を確認・修正</h2>
+        <div class="result-actions">
+          <button class="btn btn-ghost" id="add-row-btn">＋ 行を追加</button>
+          <button class="btn btn-ghost btn-danger" id="clear-btn">すべて削除</button>
+        </div>
+      </div>
+      <p class="hint">OCRは完璧ではありません。各セルをクリックして修正できます。緑＝高信頼、黄＝要確認です。</p>
+      <div class="table-scroll">
+        <table id="result-table">
+          <thead>
+            <tr>
+              <th class="col-thumb"></th>
+              <th>日付</th>
+              <th>支払先</th>
+              <th>勘定科目</th>
+              <th class="num">金額(税込)</th>
+              <th class="num">うち消費税</th>
+              <th>税率</th>
+              <th>摘要</th>
+              <th class="col-del"></th>
+            </tr>
+          </thead>
+          <tbody id="result-body"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4" class="total-label">合計</td>
+              <td class="num" id="sum-amount">¥0</td>
+              <td class="num" id="sum-tax">¥0</td>
+              <td colspan="3"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="export-bar">
+        <button class="btn btn-primary btn-lg" id="export-btn">⬇ Excel(.xlsx)でダウンロード</button>
+        <span class="muted" id="row-count"></span>
+      </div>
+    </section>
+
+    <details class="card faq">
+      <summary>使い方・よくある質問</summary>
+      <h3>勘定科目はどう決まりますか？</h3>
+      <p>店名や品目のキーワードから自動推定します（例：「タクシー」「JR」→ 旅費交通費）。推定が外れた場合は科目のプルダウンから選び直してください。</p>
+      <h3>データはどこに保存されますか？</h3>
+      <p>入力した内容はお使いのブラウザ内（localStorage）にのみ保存されます。サーバーには一切送信されません。「すべて削除」で消去できます。</p>
+      <h3>読み取り精度を上げるには？</h3>
+      <p>明るい場所で、領収書全体がまっすぐ大きく写るように撮影してください。動画の場合はピントが合ったコマで一時停止して「このコマを読み取る」を押します。</p>
+    </details>
+  </main>
+
+  <footer class="site-footer wrap">
+    <p>すべての処理はブラウザ内で実行されます · <a href="#" id="reset-link">データを初期化</a></p>
+  </footer>
+
+  <!-- ライブラリ (セルフホスト: 外部CDNを使わず同梱) -->
+  <script src="vendor/tesseract.min.js"></script>
+  <script src="vendor/xlsx.full.min.js"></script>
+  <!-- アプリ -->
+  <script src="parser.js"></script>
+  <script src="export.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
