@@ -29,8 +29,9 @@ body {
 
 .wrap {
   max-width: 1040px; margin: 0 auto;
-  /* 横向き時のノッチを避ける（セーフエリア） */
-  padding: 0 max(20px, env(safe-area-inset-left)) 0 max(20px, env(safe-area-inset-right));
+  /* 横向き時のノッチを避ける（セーフエリア。左右を取り違えないよう論理プロパティで指定） */
+  padding-left: max(20px, env(safe-area-inset-left));
+  padding-right: max(20px, env(safe-area-inset-right));
 }
 
 .site-header {
@@ -130,7 +131,8 @@ tfoot td { font-weight: 700; background: #f8fafc; }
 .faq h3 { font-size: .98rem; margin: 16px 0 4px; }
 .faq p { margin: 0; color: #41506180; color: var(--ink); font-size: .9rem; }
 
-.site-footer { padding: 24px 20px 40px; color: var(--muted); font-size: .85rem; text-align: center; }
+/* 左右paddingは .wrap(セーフエリア対応)に委ねる。上下のみ指定 */
+.site-footer { padding-top: 24px; padding-bottom: 40px; color: var(--muted); font-size: .85rem; text-align: center; }
 .site-footer a { color: var(--primary); }
 
 /* トースト通知 */

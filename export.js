@@ -54,12 +54,18 @@
     saveBlob(blob, name);
   }
 
+  // タッチ主体の端末(スマホ/タブレット)か。デスクトップは従来どおり直接DLしたいので共有シートを使わない。
+  function isTouchPrimary() {
+    return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  }
+
   /* ファイル保存。
-   * iOS/iPadOS Safari は <a download> が不安定なため、ファイル共有(Web Share)が使える場合は
-   * 共有シート（「ファイルに保存」/各アプリ）を優先し、使えなければアンカーDLにフォールバックする。 */
+   * iOS/iPadOS Safari は <a download> が不安定なため、タッチ端末でファイル共有(Web Share)が使える場合は
+   * 共有シート（「ファイルに保存」/各アプリ）を優先し、使えなければアンカーDLにフォールバックする。
+   * デスクトップでは共有シートを出さず、常にダウンロードする。 */
   async function saveBlob(blob, name) {
     const file = new File([blob], name, { type: blob.type });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    if (isTouchPrimary() && navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
         await navigator.share({ files: [file], title: name });
         return;
