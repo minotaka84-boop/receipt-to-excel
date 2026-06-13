@@ -27,11 +27,14 @@
   });
 
   /* ---------- 取り込み: 動画 ---------- */
+  let videoUrl = null; // 解放のため現在のobject URLを保持
   videoInput.addEventListener('change', e => {
     const file = e.target.files && e.target.files[0];
     videoInput.value = '';
     if (!file) return;
-    videoPlayer.src = URL.createObjectURL(file);
+    if (videoUrl) URL.revokeObjectURL(videoUrl);
+    videoUrl = URL.createObjectURL(file);
+    videoPlayer.src = videoUrl;
     videoArea.hidden = false;
     videoArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
@@ -51,6 +54,7 @@
     videoPlayer.pause();
     videoPlayer.removeAttribute('src');
     videoPlayer.load();
+    if (videoUrl) { URL.revokeObjectURL(videoUrl); videoUrl = null; }
     videoArea.hidden = true;
   });
 
@@ -62,7 +66,16 @@
 
     const items = files.map(f => createProgressItem(f.name));
     items.forEach(ui => ui.setStatus('OCRエンジン準備中…(初回のみ時間がかかります)'));
-    const worker = await getWorker();
+
+    let worker;
+    try {
+      worker = await getWorker();
+    } catch (err) {
+      console.error(err);
+      items.forEach(ui => ui.setStatus('エンジン読込失敗'));
+      showToast('OCRエンジンを起動できませんでした。通信環境を確認し、ブラウザを最新版に更新してお試しください。', true);
+      return;
+    }
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
@@ -82,7 +95,7 @@
         rows.push(rec);
       } catch (err) {
         console.error(err);
-        ui.setStatus('失敗');
+        ui.setStatus('失敗', err && err.message);
       }
     }
 
@@ -113,8 +126,10 @@
 
   // 画像前処理: グレースケール + 拡大 + コントラスト強調（OCR精度向上）
   function preprocess(dataUrl) {
-    return new Promise(resolve => {
+    return new Promise((resolve, reject) => {
       const img = new Image();
+      // 読み込み失敗（HEIC等の非対応形式・破損）でハングしないよう必ず終了させる
+      img.onerror = () => reject(new Error('画像を読み込めませんでした（HEIC等の非対応形式の可能性があります）'));
       img.onload = () => {
         const maxW = 1600;
         const scale = img.width > maxW ? maxW / img.width : Math.min(2, 1600 / img.width);
@@ -160,7 +175,7 @@
     const status = el.querySelector('.status');
     const api = {
       setPct(p) { bar.style.width = p + '%'; pct.textContent = p + '%'; },
-      setStatus(s) { status.textContent = s; activeItem = api; },
+      setStatus(s, title) { status.textContent = s; if (title) status.title = title; activeItem = api; },
     };
     activeItem = api;
     return api;
@@ -196,7 +211,7 @@
     tr.appendChild(editableCell(rec, 'amount', rec.amountConf, true));
     tr.appendChild(editableCell(rec, 'tax', rec.taxConf, true));
     tr.appendChild(rateCell(rec));
-    tr.appendChild(editableCell(rec, 'note', 'ok'));
+    tr.appendChild(editableCell(rec, 'note', null)); // 摘要は信頼度の色付けなし
 
     // 削除
     const tdDel = document.createElement('td');
@@ -308,10 +323,21 @@
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
     catch { return []; }
   }
+  let warnedSaveFail = false;
   function saveRows() {
-    // rawTextはサイズが大きいので保存しない
-    const slim = rows.map(({ rawText, ...rest }) => rest);
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(slim)); } catch (e) { console.warn('保存に失敗', e); }
+    // rawText（巨大）とthumb（データURLで容量超過の原因）は保存しない。
+    // サムネイルは当該セッションのメモリ上にのみ保持し、リロード後は非表示になる。
+    const slim = rows.map(({ rawText, thumb, ...rest }) => rest);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+      warnedSaveFail = false;
+    } catch (e) {
+      console.warn('保存に失敗', e);
+      if (!warnedSaveFail) {
+        warnedSaveFail = true;
+        showToast('データを保存できませんでした（ブラウザの保存容量が上限の可能性）。先にExcelで書き出してください。', true);
+      }
+    }
   }
 
   /* ---------- ユーティリティ ---------- */
@@ -325,6 +351,17 @@
   }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+  // 画面下部に一時的な通知を表示（エラー時は赤系・長め）
+  let toastTimer = null;
+  function showToast(msg, isError) {
+    let el = document.getElementById('toast');
+    if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); }
+    el.textContent = msg;
+    el.className = 'toast show' + (isError ? ' toast-error' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = 'toast'; }, isError ? 8000 : 4000);
+  }
 
   /* ---------- 初期表示 ---------- */
   render();
